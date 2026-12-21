@@ -3,12 +3,17 @@
 # One script for a clean machine: fetch, verify, install a user launcher.
 # ============================================================================
 
+[CmdletBinding()]
+param(
+    [switch]$Clean
+)
+
 $ErrorActionPreference = 'Stop'
 $RepoUrl = 'https://github.com/30lnewcomb-byte/OnCmd.git'
 $InstallRoot = Join-Path $env:LOCALAPPDATA 'OnCmd'
 $RepoRoot = Join-Path $InstallRoot 'repo'
 $LauncherRoot = Join-Path $InstallRoot 'bin'
-$LauncherPath = Join-Path $LauncherRoot 'oncmd.cmd'
+$LauncherPath = Join-Path $LauncherRoot 'OnCmd.cmd'
 
 function Write-OnCmd { param([string]$Text, [ConsoleColor]$Color = [ConsoleColor]::White) Write-Host $Text -ForegroundColor $Color }
 
@@ -25,6 +30,11 @@ if (-not $git) {
     exit 1
 }
 
+if ($Clean -and (Test-Path -LiteralPath $InstallRoot)) {
+    Write-OnCmd '  [CLEAN] Removing the previous OnCmd installation and its local settings...' Yellow
+    Remove-Item -LiteralPath $InstallRoot -Recurse -Force
+}
+
 New-Item -ItemType Directory -Path $InstallRoot -Force | Out-Null
 New-Item -ItemType Directory -Path $LauncherRoot -Force | Out-Null
 
@@ -33,12 +43,12 @@ if (Test-Path -LiteralPath $RepoRoot) {
         Write-OnCmd '  [1/5] Existing OnCmd repository found.' Cyan
         & $git.Source -C $RepoRoot pull --ff-only
         if ($LASTEXITCODE -ne 0) {
-            Write-OnCmd '  [WARN] Existing repository could not be fast-forwarded.' Yellow
-            Write-OnCmd '        No files were deleted or reset.' Yellow
+            throw 'The existing repository could not be updated. Re-run this installer with -Clean for a fresh installation.'
         }
     } else {
         Write-OnCmd '  [FAIL] Installation directory exists but is not an OnCmd Git repository.' Red
         Write-OnCmd "         $RepoRoot" Yellow
+        Write-OnCmd '         Re-run this installer with -Clean to replace it.' Yellow
         exit 1
     }
 } else {
@@ -110,3 +120,4 @@ Write-OnCmd '      oncmd status' Green
 Write-OnCmd '      oncmd help' Green
 Write-OnCmd ''
 Write-OnCmd '  OnCmd bootstrap complete.' Cyan
+if ($Clean) { Write-OnCmd '  Previous local settings were removed by clean install.' Yellow }
