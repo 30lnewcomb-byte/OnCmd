@@ -26,8 +26,18 @@ You do **not** need to manually create a pile of folders or copy scripts around.
 On a Windows machine with **Git for Windows** installed, open PowerShell and run:
 
 ```powershell
-irm https://raw.githubusercontent.com/30lnewcomb-byte/OnCmd/main/Install-OnCmd.ps1 | iex
+$installer = Join-Path $env:TEMP 'Install-OnCmd.ps1'
+Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/30lnewcomb-byte/OnCmd/main/Install-OnCmd.ps1' -OutFile $installer
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installer
 ```
+
+For a **clean reinstall** that removes the previous OnCmd installation, launcher, settings, and event log before installing the latest repository version, use:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installer -Clean
+```
+
+Run the download commands first so `$installer` points to the current installer. The `-Clean` option removes the entire `%LOCALAPPDATA%\OnCmd` directory; use it only when you do not need anything stored there.
 
 ### macOS / Linux
 
