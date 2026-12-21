@@ -15,16 +15,22 @@ param(
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-function Load-OnCmdModule {
-    param([Parameter(Mandatory)][string]$Name)
-    $path = Join-Path (Join-Path $Root 'src') $Name
-    if (-not (Test-Path -LiteralPath $path)) { throw "OnCmd module not found: $path" }
-    . $path
-}
+$ModuleRoot = Join-Path $Root 'src'
+$Modules = @(
+    'OnCmd.Themes.ps1',
+    'OnCmd.Dates.ps1',
+    'OnCmd.Platform.ps1'
+)
 
-Load-OnCmdModule 'OnCmd.Themes.ps1'
-Load-OnCmdModule 'OnCmd.Dates.ps1'
-Load-OnCmdModule 'OnCmd.Platform.ps1'
+foreach ($Name in $Modules) {
+    $ModulePath = Join-Path $ModuleRoot $Name
+    if (-not (Test-Path -LiteralPath $ModulePath -PathType Leaf)) {
+        throw "OnCmd module not found: $ModulePath"
+    }
+
+    # Dot-source at script scope so module functions remain available to commands.
+    . $ModulePath
+}
 
 function Show-OnCmdBanner {
     Write-Host ''
